@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>MAROC RP</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+body{
+    background:white;
+    color:black;
+    font-family:Arial;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+header{
+    background:#111;
+    padding:20px;
+    font-size:30px;
+    color:white;
+}
+.menu button{
+    margin:10px;
+    padding:10px 20px;
+    background:red;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+.section{
+    display:none;
+    padding:20px;
+}
+.news{
+    border:1px solid #444;
+    margin:10px;
+    padding:10px;
+}
+input,textarea,select{
+    width:300px;
+    padding:10px;
+    margin:5px;
+}
+button{
+    background:red;
+    border:none;
+    padding:10px 20px;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>MAROC RP SERVER</header>
+
+<div class="menu">
+<button onclick="show('home')">الرئيسية</button>
+<button onclick="show('news')">الأخبار</button>
+<button onclick="show('rules')">القوانين</button>
+<button onclick="show('jobs')">الوظائف</button>
+<button onclick="show('shop')">المتجر</button>
+<button onclick="window.open('https://discord.gg/')">الديسكورد</button>
+<button onclick="window.open('https://www.roblox.com')">الدخول للسيرفر</button>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="home" class="section">
+<h1>مرحبا بكم في MAROC RP</h1>
+<p>أفضل سيرفر رول بلاي مغربي في Roblox</p>
+</div>
+
+<!-- الأخبار -->
+<div id="news" class="section">
+<h2>📰 أخبار السيرفر</h2>
+<div id="news-container"></div>
+
+<h3>نشر خبر جديد</h3>
+<input id="title" placeholder="عنوان الخبر"><br>
+<textarea id="content" placeholder="محتوى الخبر"></textarea><br>
+<button onclick="addNews()">نشر الخبر</button>
+</div>
+
+<!-- القوانين -->
+<div id="rules" class="section">
+<h2>📜 قوانين السيرفر</h2>
+<p>1️⃣ احترام جميع اللاعبين</p>
+<p>2️⃣ ممنوع الغش</p>
+<p>3️⃣ الالتزام بالرول بلاي</p>
+<p>4️⃣ منع السبام</p>
+<p>5️⃣ احترام الإدارة</p>
+<p>6️⃣ منع القتل العشوائي</p>
+<p>7️⃣ العقوبات: تحذير ⚠️، طرد، حظر دائم</p>
+</div>
+
+<!-- الوظائف -->
+<div id="jobs" class="section">
+<h2>التقديم على الوظائف</h2>
+<input placeholder="اسمك"><br>
+<input placeholder="عمرك"><br>
+<select>
+<option>الشرطة</option>
+<option>المخابرات</option>
+<option>الإسعاف</option>
+</select><br><br>
+<button>ارسال الطلب</button>
+</div>
+
+<!-- المتجر -->
+<div id="shop" class="section">
+<h2>🛒 متجر السيرفر</h2>
+<p>رتبة VIP</p><button>شراء</button>
+<p>سيارة خاصة</p><button>شراء</button>
+<p>فلوس داخل اللعبة</p><button>شراء</button>
+</div>
+
+<script>
+// 🟢 إدارة الصفحات
+function show(id){
+    let sections = document.querySelectorAll(".section");
+    sections.forEach(s => s.style.display="none");
+    document.getElementById(id).style.display="block";
+}
+show("home");
+
+// 🔹 إعداد Firebase
+const firebaseConfig = {
+    apiKey: "ضع هنا API_KEY",
+    authDomain: "ضع هنا PROJECT.firebaseapp.com",
+    databaseURL: "ضع هنا رابط قاعدة البيانات",
+    projectId: "ضع هنا PROJECT_ID",
+    storageBucket: "ضع هنا STORAGE_BUCKET",
+    messagingSenderId: "ضع هنا MESSAGING_SENDER_ID",
+    appId: "ضع هنا APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let newsContainer = document.getElementById("news-container");
+
+// 🔹 عرض الأخبار مباشرة لكل الزوار
+db.ref('news').on('value', snapshot => {
+    const news = snapshot.val() ? Object.values(snapshot.val()) : [];
+    newsContainer.innerHTML = "";
+    news.forEach((n,index) => {
+        let div = document.createElement("div");
+        div.className = "news";
+        div.innerHTML = `
+            <h3>${n.title}</h3>
+            <p>${n.content}</p>
+            <button onclick="deleteNews('${Object.keys(snapshot.val())[index]}')">حذف</button>
+        `;
+        newsContainer.appendChild(div);
+    });
+});
+
+// 🔹 إضافة خبر جديد
+function addNews(){
+    let title = document.getElementById("title").value;
+    let content = document.getElementById("content").value;
+
+    if(title && content){
+        db.ref('news').push({title, content});
+        document.getElementById("title").value="";
+        document.getElementById("content").value="";
+    } else {
+        alert("اكتب عنوان ومحتوى الخبر!");
+    }
+}
+
+// 🔹 حذف خبر
+function deleteNews(key){
+    db.ref('news/' + key).remove();
+}
+</script>
+
+</body>
+</html>
